@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  margin: 0;
+}
+
+header,
+footer {
+  padding: 1rem;
+  background: #111827;
+  color: #e5e7eb;
+}
+
+.panel {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb22;
+}
+
+.responsive-img img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.card {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb55;
+  border-radius: 0.5rem;
+}
+
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+}
+
+input[type="search"],
+input {
+  width: 100%;
+  max-width: 480px;
+}
+
+button {
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+.hint {
+  color: #6b7280;
+  margin: 0.5rem 0;
+}
+
+ul#results {
+  list-style: none;
+  padding: 0;
+}
+
+ul#results li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb33;
+}
+
+.row {
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed #e5e7eb44;
+}

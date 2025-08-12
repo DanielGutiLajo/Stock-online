@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lista de elementos</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./index.html" aria-label="Volver">⬅ Volver</a>
+      <h1 id="titulo">Zona</h1>
+    </header>
+
+    <main>
+      <form id="search-form" role="search">
+        <input id="q" name="q" placeholder="Buscar por nombre o sinónimo" autocomplete="off" />
+        <button type="submit">Buscar</button>
+      </form>
+      <div id="synonyms-hint" class="hint"></div>
+
+  <!-- Zona actual mostrada encima de la lista -->
+  <h2 id="zona-label"></h2>
+
+      <section>
+        <ul id="results"></ul>
+      </section>
+
+      <hr />
+      <section>
+        <h2>Añadir/editar</h2>
+        <form id="obj-form">
+          <input type="hidden" id="obj-id" />
+          <label>Nombre <input id="obj-nombre" required /></label>
+          <label>Sinónimos (coma) <input id="obj-aliases" /></label>
+          <label>Ubicación <input id="obj-ubicacion" /></label>
+          <label>Área <input id="obj-areaId" /></label>
+          <div>
+            <button type="button" id="btn-nuevo">Nuevo</button>
+            <button type="submit">Guardar</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="./lista.js"></script>
+  </body>
+</html>
