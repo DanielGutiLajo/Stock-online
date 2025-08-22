@@ -20,27 +20,20 @@
       </form>
       <div id="synonyms-hint" class="hint"></div>
 
-  <!-- Zona actual mostrada encima de la lista -->
+
+      <section>
+        <h2>Añadir rápido a esta zona</h2>
+        <form id="quick-form">
+          <label>Nombre <input id="quick-nombre" required /></label>
+          <button type="submit">Añadir</button>
+        </form>
+      </section>
+
+  <!-- Zona actual mostrada justo encima de la lista -->
   <h2 id="zona-label"></h2>
 
       <section>
         <ul id="results"></ul>
-      </section>
-
-      <hr />
-      <section>
-        <h2>Añadir/editar</h2>
-        <form id="obj-form">
-          <input type="hidden" id="obj-id" />
-          <label>Nombre <input id="obj-nombre" required /></label>
-          <label>Sinónimos (coma) <input id="obj-aliases" /></label>
-          <label>Ubicación <input id="obj-ubicacion" /></label>
-          <label>Área <input id="obj-areaId" /></label>
-          <div>
-            <button type="button" id="btn-nuevo">Nuevo</button>
-            <button type="submit">Guardar</button>
-          </div>
-        </form>
       </section>
     </main>
 

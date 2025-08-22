@@ -1,6 +1,7 @@
 // lista.js
-import { onSnapshot } from "./firebase-config.js";
+import { onSnapshot, authReady } from "./firebase-config.js";
 import { objetosPorAreaId, addObjeto, updateObjeto } from "./firebase-config.js";
+import { nombreRutas } from "./mapas.js";
 
 // ---- Utilidades de texto (copiadas de app.js para independencia)
 const normalize = (s) =>
@@ -34,29 +35,19 @@ function expandTerms(term) {
 
 // ---- Parseo de id
 function parseIdFromUrl() {
-  // 1) Intentar con query string
-  const p = new URLSearchParams(location.search);
-  let id = parseInt(p.get("id"), 10);
-  let code = p.get("code") || "";
-  if (!Number.isFinite(id)) {
-    // 2) Fallback a hash en formato #<id>/<code>
-    const h = (location.hash || "").replace(/^#/, "");
-    const [hid, hcode] = h.split("/");
-    const hidNum = parseInt(hid, 10);
-    if (Number.isFinite(hidNum)) {
-      id = hidNum;
-      code = decodeURIComponent(hcode || "");
-    }
-  }
-  return { id: Number.isFinite(id) ? id : 0, code };
+  const h = (location.hash || "").replace(/^#/, "");
+  const id = parseInt(h, 10);
+
+  const isFinal = location.pathname.includes("/lista");
+
+  return { id, isFinal };
 }
 
-let { id: AREA_ID, code: AREA_CODE } = parseIdFromUrl();
-
+let { id: AREA_ID, isFinal } = parseIdFromUrl();
+let AREA_CODE = nombreRutas[AREA_ID].replace(/_/g, " ");
 // Texto para cabecera a partir del code si existe
-function areaHeaderText(areaId, areaCode) {
-  if (areaCode) return `Objetos en la ${areaCode}`;
-  return `Objetos en la zona ${areaId}`;
+function areaHeaderText(areaId) {
+  return `Objetos en ${AREA_CODE}`;
 }
 
 // ---- Estado local
@@ -70,21 +61,19 @@ const $form = document.getElementById("search-form");
 const $results = document.getElementById("results");
 const $hint = document.getElementById("synonyms-hint");
 
-const $objForm = document.getElementById("obj-form");
-const $objId = document.getElementById("obj-id");
-const $objNombre = document.getElementById("obj-nombre");
-const $objAliases = document.getElementById("obj-aliases");
-const $objUbicacion = document.getElementById("obj-ubicacion");
-const $objAreaId = document.getElementById("obj-areaId");
-const $btnNuevo = document.getElementById("btn-nuevo");
+// Quick add
+const $quickForm = document.getElementById("quick-form");
+const $quickNombre = document.getElementById("quick-nombre");
+
+// Se elimina el formulario de añadir/editar global: solo quick-add en la zona actual
+
+// Secciones para mostrar/ocultar según sea zona final (numérica) o intermedia (solo código)
+const $quickSection = $quickForm ? $quickForm.closest("section") : null;
+const $resultsSection = $results ? $results.closest("section") : null;
 
 // Fijar cabecera/labels de zona
 function renderZoneHeader() {
-  $objAreaId.value = String(AREA_ID);
-  const pretty = AREA_CODE ? AREA_CODE.replace(/_/g, " ") : "";
-  const titleText = AREA_CODE
-    ? `Lista de objetos ${pretty}`
-    : `Lista de objetos zona ${AREA_ID}`;
+  const titleText = isFinal ? `Lista de objetos ${AREA_CODE}` : `Selecciona una zona final`;
   // Título del documento (para pestaña/navegador y previsualizaciones)
   document.title = titleText;
   // H1
@@ -94,16 +83,71 @@ function renderZoneHeader() {
 }
 renderZoneHeader();
 
+function updateVisibility() {
+  if ($quickSection) $quickSection.style.display = isFinal ? "" : "none";
+  if ($resultsSection) $resultsSection.style.display = isFinal ? "" : "none";
+  if ($zonaLabel) $zonaLabel.style.display = isFinal ? "" : "none";
+  if ($form) $form.style.display = isFinal ? "" : "none";
+  if ($hint) $hint.style.display = isFinal ? "" : "none";
+  if ($titulo) $titulo.style.display = isFinal ? "" : "none";
+
+  // Diagnóstico: comprobar estilos computados para detectar overrides de CSS
+  const g = (el) => (el ? getComputedStyle(el).display : "<null>");
+  const displays = {
+    titulo: g($titulo),
+    form: g($form),
+    zonaLabel: g($zonaLabel),
+    quickSection: g($quickSection),
+    resultsSection: g($resultsSection),
+  };
+  // Pista adicional si alguna sección sigue visible en intermedia
+  if (!isFinal) {
+    const visibles = Object.entries(displays)
+      .filter(([, v]) => v !== "none")
+      .map(([k]) => k);
+    if (visibles.length) {
+      console.warn("[lista] CSS override? Elementos visibles en zona intermedia:", visibles);
+    }
+  }
+}
+updateVisibility();
+
+// Nombre legible de la zona actual (para mostrar en "Ubicación" si no hay una específica)
+function zonaPretty() {
+  return (AREA_CODE ? AREA_CODE.replace(/_/g, " ") : `Zona ${AREA_ID}`).trim();
+}
+
 // ---- Suscripción a Firestore por areaId (reactiva)
 let unsubscribe = null;
+let rowsById = [];
+
+function pushRender() {
+  state.objetos = [...rowsById];
+  renderResults();
+}
+
 function subscribe(areaId) {
-  if (unsubscribe) unsubscribe();
-  unsubscribe = onSnapshot(objetosPorAreaId(String(areaId)), (snap) => {
-    state.objetos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  if (unsubscribe) {
+    unsubscribe();
+    unsubscribe = null;
+  }
+
+  rowsById = [];
+
+  if (!isFinal) {
+    // Zona intermedia: no suscribirse ni mostrar lista
+    state.objetos = [];
     renderResults();
+    return;
+  }
+
+  // Solo suscripción por ID numérico (zona final)
+  unsubscribe = onSnapshot(objetosPorAreaId(String(areaId)), (snap) => {
+    rowsById = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    pushRender();
   });
 }
-subscribe(AREA_ID);
+authReady.then(() => subscribe(AREA_ID));
 
 // Reaccionar a cambios de hash: lista.html#<id>/<code>
 window.addEventListener("hashchange", () => {
@@ -111,7 +155,8 @@ window.addEventListener("hashchange", () => {
   AREA_ID = parsed.id;
   AREA_CODE = parsed.code;
   renderZoneHeader();
-  subscribe(AREA_ID);
+  updateVisibility();
+  authReady.then(() => subscribe(AREA_ID));
 });
 
 $form.addEventListener("submit", (e) => {
@@ -120,6 +165,12 @@ $form.addEventListener("submit", (e) => {
 });
 
 function renderResults() {
+  if (!isFinal) {
+    // Asegura limpiar la lista cuando no es zona final
+    $results.innerHTML = "";
+    $hint.textContent = "";
+    return;
+  }
   const term = $q.value || "";
   const expanded = expandTerms(term);
   $hint.textContent = expanded.length > 1 ? `Incluyendo sinónimos: ${expanded.filter((t) => t !== normalize(term)).join(", ")}` : "";
@@ -132,62 +183,35 @@ function renderResults() {
   });
 
   $results.innerHTML = "";
+  const zonaDefault = zonaPretty();
   for (const o of rows) {
     const li = document.createElement("li");
+    const nombre = o.nombre || "(sin nombre)";
+    const ubicacionVisible = o.ubicacion && o.ubicacion.trim() ? o.ubicacion : zonaDefault;
     li.innerHTML = `
-      <strong>${o.nombre || "(sin nombre)"}</strong>
-      <div><small>Ubicación:</small> ${o.ubicacion || "-"}</div>
-      <div><small>Área:</small> ${o.areaId || "-"}</div>
+      <strong>${nombre}</strong>
+      <div><small>Ubicación:</small> ${ubicacionVisible}</div>
       <button data-edit="${o.id}">Editar</button>
     `;
     $results.appendChild(li);
   }
 }
 
-$results.addEventListener("click", (e) => {
-  const id = e.target?.dataset?.edit;
-  if (!id) return;
-  const o = state.objetos.find((x) => x.id === id);
-  if (!o) return;
-  $objId.value = o.id;
-  $objNombre.value = o.nombre || "";
-  $objAliases.value = (o.aliases || []).join(", ");
-  $objUbicacion.value = o.ubicacion || "";
-  $objAreaId.value = o.areaId || String(AREA_ID);
-  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-});
+// Se suprime la edición/alta global
 
-$btnNuevo.addEventListener("click", () => {
-  $objId.value = "";
-  $objNombre.value = "";
-  $objAliases.value = "";
-  $objUbicacion.value = "";
-  $objAreaId.value = String(AREA_ID);
-});
-
-$objForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    nombre: $objNombre.value.trim(),
-    aliases: $objAliases.value
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
-    ubicacion: $objUbicacion.value.trim(),
-    areaId: $objAreaId.value.trim(),
-  };
-
-  try {
-    if ($objId.value) {
-      await updateObjeto($objId.value, payload);
-    } else {
-      await addObjeto(payload);
+// Añadir rápido a la zona actual (solo nombre)
+if ($quickForm) {
+  $quickForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nombre = ($quickNombre.value || "").trim();
+    if (!nombre || !isFinal) return;
+    try {
+      await addObjeto({ nombre, aliases: [], ubicacion: "", areaId: String(AREA_ID) });
+      $quickNombre.value = "";
+      alert("Añadido a la zona actual.");
+    } catch (err) {
+      console.error(err);
+      alert("Error añadiendo el objeto.");
     }
-    $btnNuevo.click();
-    renderResults();
-    alert("Guardado. Se sincronizará si no hay conexión.");
-  } catch (err) {
-    console.error(err);
-    alert("Error guardando el objeto.");
-  }
-});
+  });
+}

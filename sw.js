@@ -1,5 +1,5 @@
 // sw.js
-const CACHE = "pwa-inventario-v1";
+const CACHE = "pwa-inventario-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,14 +37,46 @@ self.addEventListener("fetch", (e) => {
   }
   e.respondWith(
     (async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
+      const destination = request.destination;
+      const isNavOrCode = destination === "document" || destination === "script" || destination === "style";
+      const isImage = destination === "image";
+
+      // Network-first for docs and JS/CSS to avoid stale code
+      if (isNavOrCode) {
+        try {
+          const fresh = await fetch(new Request(request, { cache: "no-store" }));
+          const cache = await caches.open(CACHE);
+          cache.put(request, fresh.clone());
+          return fresh;
+        } catch {
+          const cached = await caches.match(request);
+          return cached || Response.error();
+        }
+      }
+
+      // Cache-first for images (good for offline) — prefer .webp
+      if (isImage) {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        try {
+          const fresh = await fetch(request);
+          // Solo cachea imágenes
+          const cache = await caches.open(CACHE);
+          cache.put(request, fresh.clone());
+          return fresh;
+        } catch {
+          return cached || Response.error();
+        }
+      }
+
+      // Default: network-first with cache fallback
       try {
         const fresh = await fetch(request);
         const cache = await caches.open(CACHE);
         cache.put(request, fresh.clone());
         return fresh;
       } catch {
+        const cached = await caches.match(request);
         return cached || Response.error();
       }
     })()

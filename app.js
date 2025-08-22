@@ -1,5 +1,6 @@
 // app.js
-import { db, onSnapshot, objetosQuery, addObjeto, updateObjeto } from "./firebase-config.js";
+import { db, onSnapshot, objetosQuery, addObjeto, updateObjeto, auth, authReady, doc, serverTimestamp } from "./firebase-config.js";
+import { getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // ---- Utilidades de texto
 const normalize = (s) =>
@@ -43,9 +44,12 @@ const state = {
 };
 
 // Suscripción live (funciona offline con cache; sincroniza al reconectar)
-onSnapshot(objetosQuery(), (snap) => {
-  state.objetos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  renderResults(); // refresca búsqueda si había query
+// Espera a estar autenticado (y miembro) antes de subscribirse
+authReady.then(() => {
+  onSnapshot(objetosQuery(), (snap) => {
+    state.objetos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderResults();
+  });
 });
 
 // ---- UI: Búsqueda con sinónimos
@@ -60,7 +64,13 @@ $form.addEventListener("submit", (e) => {
 });
 
 function renderResults() {
-  const term = $q.value || "";
+  const term = ($q?.value || "").trim();
+  if (!term) {
+    // Sin término de búsqueda, no mostramos lista en la página principal
+    $results.innerHTML = "";
+    $hint.textContent = "";
+    return;
+  }
   const expanded = expandTerms(term);
   $hint.textContent = expanded.length > 1 ? `Incluyendo sinónimos: ${expanded.filter((t) => t !== normalize(term)).join(", ")}` : "";
 
@@ -179,3 +189,53 @@ $objForm.addEventListener("submit", async (e) => {
     alert("Error guardando el objeto.");
   }
 });
+
+// ================== Ejemplos integrados (auth + Firestore) ==================
+// main.js fusionado: autenticación anónima + lecturas/escrituras de ejemplo
+(async () => {
+  // Espera a que haya usuario anónimo listo
+  const user = await authReady;
+  console.log("UID anónimo:", user.uid);
+
+  // ==== Ejemplo 1: Documento de configuración ====
+  const cfgRef = doc(db, "config", "global");
+
+  // Suscripción en vivo
+  onSnapshot(cfgRef, (snap) => {
+    console.log("config/global:", snap.exists() ? snap.data() : "(no existe)");
+  });
+
+  // Escritura (puede fallar con PERMISSION_DENIED según reglas)
+  try {
+    await setDoc(cfgRef, { updatedAt: serverTimestamp() }, { merge: true });
+  } catch (e) {
+    console.error("No pude escribir config/global:", e);
+  }
+
+  // Lectura puntual
+  try {
+    const snap = await getDoc(cfgRef);
+    if (snap.exists()) console.log("Lectura puntual:", snap.data());
+  } catch (e) {
+    console.error("No pude leer config/global:", e);
+  }
+
+  // ==== Ejemplo 2: Colección 'objetos' ====
+  // Alta de ejemplo (adaptado al esquema: 'nombre' en lugar de 'name')
+  try {
+    const nuevo = await addObjeto({ nombre: "Brújula", areaId: "A1" });
+    console.log("Objeto creado:", nuevo.id);
+  } catch (e) {
+    console.error("No pude crear objeto:", e);
+  }
+
+  // Suscripción a la lista (ordenada por updatedAt desc)
+  const q = objetosQuery();
+  onSnapshot(q, (qs) => {
+    const lista = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+    console.table(lista);
+  });
+
+  // Update de ejemplo (deja comentado hasta tener un ID válido)
+  // try { await updateObjeto("ID_EXISTENTE", { nombre: "Brújula PRO" }); } catch (e) { console.error(e); }
+})();
