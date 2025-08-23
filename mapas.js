@@ -3,7 +3,7 @@ const baseW = 1000;
 // ----- Configura aquí tus vistas y rectángulos (coords en tamaño base) -----
 const VISTAS = {
   Casa: {
-    img: "img/casa.webp",
+    img: "Img/Casa.webp",
     rects: [
       // Rectángulo: [x1,y1,x2,y2], destino, texto accesible
       { rect: [7, 437, 88, 336], goto: "0", alt: "Garaje" },
@@ -15,7 +15,7 @@ const VISTAS = {
     ],
   },
   Habitacion: {
-    img: "img/Habitacion/Habitacion.webp",
+    img: "Img/Habitacion/Habitacion.webp",
     rects: [
       { rect: [375, 270, 549, 10], goto: "Habitacion_Cama", alt: "Habitacion_Cama" },
       { rect: [332, 58, 377, 10], goto: "Habitacion_Mesillas", alt: "Habitacion_Mesillas" },
@@ -26,7 +26,7 @@ const VISTAS = {
     ],
   },
   Habitacion_Cama: {
-    img: "img/Habitacion/Habitacion_Cama.webp",
+    img: "Img/Habitacion/Habitacion_Cama.webp",
     rects: [
       { rect: [342, 0, 452, 110], goto: "2", alt: "Habitacion_Cama_11" },
       { rect: [452, 0, 562, 110], goto: "3", alt: "Habitacion_Cama_12" },
@@ -43,7 +43,7 @@ const VISTAS = {
     ],
   },
   Habitacion_Mesillas: {
-    img: "img/Habitacion/Habitacion_Mesillas.webp",
+    img: "Img/Habitacion/Habitacion_Mesillas.webp",
     rects: [
       { rect: [250, 435, 385, 370], goto: "14", alt: "Habitacion_Mesillas_izquierda_abajo" },
       { rect: [250, 370, 385, 302], goto: "15", alt: "Habitacion_Mesillas_izquierda_arriba" },
@@ -54,7 +54,7 @@ const VISTAS = {
     ],
   },
   Habitacion_Mueble: {
-    img: "img/Habitacion/Habitacion_Mueble.webp",
+    img: "Img/Habitacion/Habitacion_Mueble.webp",
     rects: [
       // Grid 5x2, cada celda 153x72, origen (352,77)
       { rect: [352, 77, 505, 149], goto: "20", alt: "Habitacion_Mueble_11" },
@@ -71,7 +71,7 @@ const VISTAS = {
     ],
   },
   Habitacion_Armario: {
-    img: "img/Habitacion/Habitacion_Armario.webp",
+    img: "Img/Habitacion/Habitacion_Armario.webp",
     rects: [
       { rect: [0, 86, 264, 0], goto: "31", alt: "Habitacion_Armario_11" },
       { rect: [0, 350, 264, 86], goto: "32", alt: "Habitacion_Armario_21" },
@@ -93,7 +93,7 @@ const VISTAS = {
     ],
   },
   Pasillo: {
-    img: "img/Pasillo.webp",
+    img: "Img/Pasillo.webp",
     rects: [
       { rect: [525, 338, 644, 257], goto: "48", alt: "Pasillo_Cajon1" },
       { rect: [525, 432, 644, 338], goto: "49", alt: "Pasillo_Cajon2" },
@@ -102,7 +102,7 @@ const VISTAS = {
     ],
   },
   Baño: {
-    img: "img/Baño.webp",
+    img: "Img/Baño.webp",
     rects: [
       { rect: [0, 437, 250, 0], goto: "52", alt: "Baño_Ducha" },
       { rect: [660, 98, 804, 38], goto: "53", alt: "Baño_Armario11" },
@@ -116,7 +116,7 @@ const VISTAS = {
     ],
   },
   Cocina: {
-    img: "img/Cocina.jpg",
+    img: "Img/Cocina.webp",
     rects: [
       { rect: [0, 437, 131, 218], goto: "61", alt: "Cocina_Nevera" },
       { rect: [0, 218, 131, 137], goto: "62", alt: "Cocina_Congelador" },
@@ -130,13 +130,13 @@ const VISTAS = {
       { rect: [790, 36, 878, 0], goto: "70", alt: "Cocina_Armarios_13" },
       { rect: [555, 113, 694, 58], goto: "71", alt: "Cocina_Armarios_21" },
       { rect: [694, 113, 790, 58], goto: "72", alt: "Cocina_Armarios_22" },
-      { rect: [790, 113, 878, 36], goto: "73", alt: "Cocina_Armarios_23" },
+      { rect: [790, 113, 878, 36], goto: "73", alt: "Cocina_Armarios_Microondas" },
       { rect: [0, 437, 505, 0], goto: "74", alt: "Cocina_RestoSalon" },
       { rect: [505, 437, 1000, 0], goto: "75", alt: "Cocina_RestoPared" },
     ],
   },
   Salon: {
-    img: "img/Salon.jpg",
+    img: "Img/Salon.webp",
     rects: [
       { rect: [0, 270, 70, 234], goto: "76", alt: "Salon_Mesa_11" },
       { rect: [0, 333, 70, 286], goto: "77", alt: "Salon_Mesa_12" },
@@ -170,6 +170,12 @@ const $img = document.getElementById("vista-img");
 const $map = document.getElementById("vista-map");
 const $btnBack = document.getElementById("btn-back");
 const $zonaNombre = document.getElementById("zona-nombre");
+// Detecta si estamos en la página con mapa (index)
+const IS_INDEX = !!(document.getElementById("vista-img") && document.getElementById("vista-map"));
+// Elementos del buscador (sólo visibles en #Casa)
+const $searchForm = document.getElementById("search-form");
+const $synonymsHint = document.getElementById("synonyms-hint");
+const $resultsList = document.getElementById("results");
 
 // Mapa de id numérico → nombre/código legible
 export const nombreRutas = {
@@ -247,7 +253,7 @@ export const nombreRutas = {
   70: "Cocina_Armarios_13",
   71: "Cocina_Armarios_21",
   72: "Cocina_Armarios_22",
-  73: "Cocina_Armarios_23",
+  73: "Cocina_Armarios_Microondas",
   74: "Cocina_RestoSalon",
   75: "Cocina_RestoPared",
   // Salón 76–94
@@ -274,6 +280,7 @@ export const nombreRutas = {
 
 // ----- Navegación -----
 function goTo(id, pushHistory = true) {
+  if (!IS_INDEX) return; // No tocar hash/URL ni render si no estamos en index
   const vista = VISTAS[id];
   if (!vista) return;
 
@@ -292,6 +299,21 @@ function goTo(id, pushHistory = true) {
     $zonaNombre.textContent = `Zona: ${id}`;
   }
 
+  // Mostrar el buscador sólo en la vista Casa
+  const isCasa = id === "Casa";
+  if ($searchForm) {
+    $searchForm.hidden = !isCasa;
+    $searchForm.style.display = isCasa ? "" : "none";
+  }
+  if ($synonymsHint) {
+    $synonymsHint.hidden = !isCasa;
+    $synonymsHint.style.display = isCasa ? "" : "none";
+  }
+  if (!isCasa && $resultsList) {
+    // Limpia resultados al salir de Casa para evitar confusión
+    $resultsList.innerHTML = "";
+  }
+
   // Actualiza hash para poder usar "atrás" del navegador
   if (location.hash !== `#${id}`) {
     history.pushState({ id }, "", `#${id}`);
@@ -306,9 +328,16 @@ function back() {
 
 // ----- Pintado de vista: imagen + <area> rectangulares -----
 let detachResize = null; // para limpiar listeners de la vista anterior
-let delegaAttached = false; // evita duplicar el listener global
+// manejamos clicks por-map, no a nivel de documento
 
 function renderVista(vista) {
+  // Re-resuelve elementos por si el script corre en una página sin estos nodos aún
+  const imgEl = $img || document.getElementById("vista-img");
+  const mapEl = $map || document.getElementById("vista-map");
+  if (!imgEl || !mapEl) {
+    console.warn("[mapas] No se encontraron #vista-img o #vista-map en este documento. Se omite render.", { img: !!imgEl, map: !!mapEl });
+    return;
+  }
   // Quita listeners anteriores de resize
   if (detachResize) {
     detachResize();
@@ -316,14 +345,14 @@ function renderVista(vista) {
   }
 
   // Configura la imagen y el usemap
-  $img.setAttribute("src", vista.img);
-  $img.setAttribute("width", baseW);
+  imgEl.setAttribute("src", vista.img);
+  imgEl.setAttribute("width", baseW);
   // No establecemos height fijo, se ajusta automáticamente manteniendo proporción
-  $img.setAttribute("usemap", "#vista-map");
-  $img.alt = `Vista: ${currentId}`;
+  imgEl.setAttribute("usemap", "#vista-map");
+  imgEl.alt = `Vista: ${currentId}`;
 
   // Limpia <map> y crea rectángulos
-  $map.innerHTML = "";
+  mapEl.innerHTML = "";
   vista.rects.forEach((item) => {
     const a = document.createElement("area");
     a.shape = "rect";
@@ -333,22 +362,17 @@ function renderVista(vista) {
     a.dataset.o = item.rect.join(","); // coords originales
   // Guarda etiqueta para mostrar si hace falta
   if (item.alt) a.dataset.label = item.alt;
-    $map.appendChild(a);
+    mapEl.appendChild(a);
   });
 
-  // Listener de click en áreas
-  $map.addEventListener("click", onAreaClick, { once: true });
-  // (engancha un delegador global una sola vez)
-  if (!delegaAttached) {
-    document.addEventListener("click", delegaArea);
-    delegaAttached = true;
-  }
+  // Listener de click en áreas: delegación en el propio <map>
+  mapEl.onclick = (e) => delegaArea(e);
 
   // Rescalado inicial y en cambios de tamaño
-  const rescale = () => rescaleRects($img, $map);
+  const rescale = () => rescaleRects(imgEl, mapEl);
   // Si ya está cargada, rescalo; si no, espero al load
-  if ($img.complete) rescale();
-  else $img.addEventListener("load", rescale, { once: true });
+  if (imgEl.complete) rescale();
+  else imgEl.addEventListener("load", rescale, { once: true });
 
   // resize + orientationchange con debounce
   let t;
@@ -379,9 +403,6 @@ function delegaArea(e) {
   }
   if (goto && VISTAS[goto]) goTo(goto);
 }
-function onAreaClick(e) {
-  // placeholder si quisieras lógica one-off; mantenemos delegación global
-}
 
 // ----- Reescalado de rectángulos (solo rect) -----
 function rescaleRects(img, mapEl) {
@@ -405,14 +426,38 @@ function rescaleRects(img, mapEl) {
 if ($btnBack) $btnBack.addEventListener("click", back);
 
 // ----- Historial del navegador (atrás/adelante) -----
-window.addEventListener("popstate", () => {
-  const id = (location.hash || "#Casa").slice(1);
-  // Al usar popstate, no empujes a la pila interna
-  goTo(id, /*pushHistory*/ false);
-});
+if (IS_INDEX) {
+  window.addEventListener("popstate", () => {
+    const id = (location.hash || "#Casa").slice(1);
+    // Al usar popstate, no empujes a la pila interna
+    goTo(id, /*pushHistory*/ false);
+  });
+  // También reaccionar a cambios de hash (p.ej., si otra parte del código cambia location.hash)
+  window.addEventListener("hashchange", () => {
+    const id = (location.hash || "#Casa").slice(1);
+    goTo(id, /*pushHistory*/ false);
+  });
+}
 
 // ----- Arranque -----
-window.addEventListener("DOMContentLoaded", () => {
-  const start = (location.hash || "#Casa").slice(1);
-  goTo(VISTAS[start] ? start : "Casa", /*pushHistory*/ false);
-});
+if (IS_INDEX) {
+  window.addEventListener("DOMContentLoaded", () => {
+    const start = (location.hash || "#Casa").slice(1);
+    goTo(VISTAS[start] ? start : "Casa", /*pushHistory*/ false);
+  });
+}
+
+// ----- Utilidad pública: recargar áreas del mapa actual -----
+export function refreshMapAreas() {
+  if (!IS_INDEX) return;
+  if (currentId && VISTAS[currentId]) {
+    // Re-dibuja la vista actual (recrea <area> y recalcula coords)
+    renderVista(VISTAS[currentId]);
+  } else {
+    goTo("Casa", /*pushHistory*/ false);
+  }
+}
+// Disponible globalmente para otros módulos sin import cíclico
+if (typeof window !== 'undefined') {
+  window.reloadMapAreas = refreshMapAreas;
+}

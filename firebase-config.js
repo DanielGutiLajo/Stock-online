@@ -6,6 +6,7 @@ import {
   collection,
   addDoc,
   updateDoc,
+  deleteDoc,
   doc,
   onSnapshot,
   query,
@@ -16,6 +17,7 @@ import {
   setDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./claves.js";
+import { normalizeText, normalizeList } from "./text-utils.js";
 
 // 1) App
 const app = initializeApp(firebaseConfig);
@@ -60,22 +62,27 @@ enableIndexedDbPersistence(db).catch((err) => {
 // Helpers Firestore
 // ====================
 
+const withNormalizedFields = (data) => ({
+  ...data,
+  nombreNorm: normalizeText(data.nombre),
+  aliasesNorm: normalizeList(data.aliases),
+  ubicacionNorm: normalizeText(data.ubicacion),
+  areaId: (data.areaId || "").trim(),
+});
+
 // Colecciones/consultas para 'objetos'
 export const colObjetos = () => collection(db, "objetos");
 export const objetosQuery = () => query(colObjetos(), orderBy("updatedAt", "desc"));
 export const objetosPorAreaId = (areaId) => query(colObjetos(), where("areaId", "==", areaId), orderBy("updatedAt", "desc"));
 
 export const addObjeto = (data) =>
-  addDoc(colObjetos(), {
-    ...data,
-    updatedAt: serverTimestamp(),
-  });
+  addDoc(colObjetos(), { ...withNormalizedFields(data), updatedAt: serverTimestamp() });
 
 export const updateObjeto = (id, data) =>
-  updateDoc(doc(db, "objetos", id), {
-    ...data,
-    updatedAt: serverTimestamp(),
-  });
+  updateDoc(doc(db, "objetos", id), { ...withNormalizedFields(data), updatedAt: serverTimestamp() });
+
+export const deleteObjeto = (id) =>
+  deleteDoc(doc(db, "objetos", id));
 
 // Exponemos utilidades comunes
 export { onSnapshot, serverTimestamp, doc, collection, query, orderBy, where };

@@ -7,8 +7,7 @@ const ASSETS = [
   "./app.js",
   "./firebase-config.js",
   "./manifest.webmanifest",
-  "./img/plano.jpg",
-  "./img/icon.webp",
+  "./Img/icon.webp",
   "./data/synonyms-es.min.json",
   "./Img/Casa.webp",
   "./Img/Habitacion/Habitacion.webp",
@@ -16,6 +15,10 @@ const ASSETS = [
   "./Img/Habitacion/Habitacion_Cama.webp",
   "./Img/Habitacion/Habitacion_Mesillas.webp",
   "./Img/Habitacion/Habitacion_Mueble.webp",
+  "./Img/Pasillo.webp",
+  "./Img/Baño.webp",
+  "./Img/Cocina.webp",
+  "./Img/Salon.webp",
 ];
 
 self.addEventListener("install", (e) => {

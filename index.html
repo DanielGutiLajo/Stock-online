@@ -1,83 +1,53 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Inventario Casa (PWA)</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#1f2937">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <header>
-    <h1>Inventario de la Casa</h1>
-    <p>Funciona offline y sincroniza cuando vuelve la conexión.</p>
-  </header>
-
-  <!-- Buscador con sinónimos -->
-  <section class="panel">
-    <form id="search-form">
-      <input id="q" type="search" placeholder="Buscar (ej. 'camiseta', 'pinzas', 'chinchetas', 'hinchador')">
-      <button type="submit">Buscar</button>
-    </form>
-    <div id="synonyms-hint" class="hint"></div>
-    <ul id="results"></ul>
-  </section>
-<button id="btn-back" class="back" hidden>← Volver</button>
-  <!-- Imagen con mapa clicable -->
-  <section class="panel">
-    <figure class="responsive-img">
-      <!-- La imagen y el usemap se rellenan desde JS -->
-      <div id="zona-nombre" style="font-weight:600; margin: 0 0 8px;">
-        <!-- nombre de la zona actual -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inventario Casa (PWA)</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#1f2937" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <button id="btn-back" class="back" hidden>← Volver</button>
+    <!-- Imagen con mapa clicable con buscador encima -->
+    <section class="hero">
+      <figure class="responsive-img">
+        <!-- La imagen y el usemap se rellenan desde JS -->
+        <img id="vista-img" alt="Vista" />
+        <map name="vista-map" id="vista-map"></map>
+      </figure>
+      <!-- Capa superpuesta con zona + buscador -->
+      <div class="overlay">
+        <form id="search-form" class="overlay-card" role="search">
+          <input id="q" type="search" placeholder="Buscar (ej. 'camiseta', 'pinzas', 'chinchetas', 'hinchador')" autocomplete="off" />
+          <button type="submit">Buscar</button>
+        </form>
+        <div id="synonyms-hint" class="hint overlay-hint"></div>
+        <div id="zona-nombre" class="overlay-badge"></div>
       </div>
-      <img id="vista-img" alt="Vista" />
-      <map name="vista-map" id="vista-map"></map>
-    </figure>
-    <div id="area-info" class="card"></div>
-  </section>
+    </section>
 
-  <!-- Formulario rápido para crear/editar un objeto -->
-  <section class="panel">
-    <h2>Nuevo / Editar Objeto</h2>
-    <form id="obj-form">
-      <input type="hidden" id="obj-id">
-      <label>Nombre
-        <input id="obj-nombre" required>
-      </label>
-      <label>Sinónimos (coma-separados)
-        <input id="obj-aliases" placeholder="diván, sofá-cama">
-      </label>
-      <label>Ubicación
-        <input id="obj-ubicacion" placeholder="salón, estantería A">
-      </label>
-      <label>Área (areaId del mapa)
-        <input id="obj-areaId" placeholder="sofa-salon">
-      </label>
-      <button type="submit">Guardar</button>
-      <button type="button" id="btn-nuevo">Nuevo</button>
-    </form>
-  </section>
+    <!-- Info de área y resultados debajo -->
+    <section class="panel">
+      <div id="area-info" class="card"></div>
+      <ul id="results"></ul>
+    </section>
 
-  <footer>
-    <small>Modo offline con Firestore + caché PWA. Últimos cambios se sincronizan al reconectar.</small>
-  </footer>
+    <!-- Firebase -->
+    <script type="module" src="./firebase-config.js"></script>
+    <!-- App -->
+    <script type="module" src="./app.js"></script>
+    <!-- Mapas -->
+    <script type="module" src="./mapas.js"></script>
 
-  <!-- Firebase -->
-  <script type="module" src="./firebase-config.js"></script>
-  <!-- App -->
-  <script type="module" src="./app.js"></script>
-  <!-- Mapas -->
-  <script type="module" src="./mapas.js"></script>
-
-  <script>
-    // Registrar Service Worker para PWA
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-      });
-    }
-
-  </script>
-</body>
+    <script>
+      // Registrar Service Worker para PWA
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js");
+        });
+      }
+    </script>
+  </body>
 </html>

@@ -1,37 +1,11 @@
 // lista.js
 import { onSnapshot, authReady } from "./firebase-config.js";
-import { objetosPorAreaId, addObjeto, updateObjeto } from "./firebase-config.js";
+import { objetosPorAreaId, addObjeto, deleteObjeto } from "./firebase-config.js";
+import { openEditor } from "./editor.js";
 import { nombreRutas } from "./mapas.js";
+import { normalizeText } from "./text-utils.js";
 
-// ---- Utilidades de texto (copiadas de app.js para independencia)
-const normalize = (s) =>
-  (s || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9ñáéíóúü\s-]/gi, " ");
-
-let THESAURUS = {};
-(async () => {
-  try {
-    const res = await fetch("./data/synonyms-es.min.json");
-    THESAURUS = await res.json();
-  } catch {}
-})();
-
-function expandTerms(term) {
-  const t = normalize(term).trim();
-  const syns = new Set([t]);
-  const direct = THESAURUS[t] || [];
-  direct.forEach((x) => syns.add(normalize(x)));
-  for (const [k, arr] of Object.entries(THESAURUS)) {
-    if (normalize(k) === t || (arr || []).some((s) => normalize(s) === t)) {
-      syns.add(normalize(k));
-      (arr || []).forEach((s) => syns.add(normalize(s)));
-    }
-  }
-  return Array.from(syns);
-}
+// Sin buscador en lista: no se usa thesaurus ni normalización aquí
 
 // ---- Parseo de id
 function parseIdFromUrl() {
@@ -44,7 +18,7 @@ function parseIdFromUrl() {
 }
 
 let { id: AREA_ID, isFinal } = parseIdFromUrl();
-let AREA_CODE = nombreRutas[AREA_ID].replace(/_/g, " ");
+let AREA_CODE = (nombreRutas[AREA_ID] || `Zona ${AREA_ID}`).replace(/_/g, " ");
 // Texto para cabecera a partir del code si existe
 function areaHeaderText(areaId) {
   return `Objetos en ${AREA_CODE}`;
@@ -56,10 +30,7 @@ const state = { objetos: [] };
 // ---- Elementos
 const $titulo = document.getElementById("titulo");
 const $zonaLabel = document.getElementById("zona-label");
-const $q = document.getElementById("q");
-const $form = document.getElementById("search-form");
 const $results = document.getElementById("results");
-const $hint = document.getElementById("synonyms-hint");
 
 // Quick add
 const $quickForm = document.getElementById("quick-form");
@@ -87,15 +58,12 @@ function updateVisibility() {
   if ($quickSection) $quickSection.style.display = isFinal ? "" : "none";
   if ($resultsSection) $resultsSection.style.display = isFinal ? "" : "none";
   if ($zonaLabel) $zonaLabel.style.display = isFinal ? "" : "none";
-  if ($form) $form.style.display = isFinal ? "" : "none";
-  if ($hint) $hint.style.display = isFinal ? "" : "none";
   if ($titulo) $titulo.style.display = isFinal ? "" : "none";
 
   // Diagnóstico: comprobar estilos computados para detectar overrides de CSS
   const g = (el) => (el ? getComputedStyle(el).display : "<null>");
   const displays = {
     titulo: g($titulo),
-    form: g($form),
     zonaLabel: g($zonaLabel),
     quickSection: g($quickSection),
     resultsSection: g($resultsSection),
@@ -153,53 +121,73 @@ authReady.then(() => subscribe(AREA_ID));
 window.addEventListener("hashchange", () => {
   const parsed = parseIdFromUrl();
   AREA_ID = parsed.id;
-  AREA_CODE = parsed.code;
+  AREA_CODE = (nombreRutas[AREA_ID] || `Zona ${AREA_ID}`).replace(/_/g, " ");
   renderZoneHeader();
   updateVisibility();
   authReady.then(() => subscribe(AREA_ID));
-});
-
-$form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  renderResults();
 });
 
 function renderResults() {
   if (!isFinal) {
     // Asegura limpiar la lista cuando no es zona final
     $results.innerHTML = "";
-    $hint.textContent = "";
     return;
   }
-  const term = $q.value || "";
-  const expanded = expandTerms(term);
-  $hint.textContent = expanded.length > 1 ? `Incluyendo sinónimos: ${expanded.filter((t) => t !== normalize(term)).join(", ")}` : "";
+  // Sin buscador: mostrar todos los objetos de la zona
+  const rows = [...state.objetos];
 
-  const needle = new Set(expanded);
-  const rows = state.objetos.filter((o) => {
-    const hayNombre = needle.has(normalize(o.nombre || ""));
-    const hayAlias = (o.aliases || []).some((a) => needle.has(normalize(a)));
-    return term ? hayNombre || hayAlias : true;
-  });
+  // Orden alfabético por nombre (insensible a mayúsculas/acentos). Sin nombre al final.
+  const cmp = (a, b) => {
+    const an = (a.nombre || "").trim();
+    const bn = (b.nombre || "").trim();
+    if (!an && !bn) return 0;
+    if (!an) return 1;
+    if (!bn) return -1;
+    return an.localeCompare(bn, "es", { sensitivity: "base" });
+  };
+  rows.sort(cmp);
 
   $results.innerHTML = "";
   const zonaDefault = zonaPretty();
   for (const o of rows) {
     const li = document.createElement("li");
     const nombre = o.nombre || "(sin nombre)";
-    const ubicacionVisible = o.ubicacion && o.ubicacion.trim() ? o.ubicacion : zonaDefault;
     li.innerHTML = `
       <strong>${nombre}</strong>
-      <div><small>Ubicación:</small> ${ubicacionVisible}</div>
       <button data-edit="${o.id}">Editar</button>
+      <button data-del="${o.id}">Eliminar</button>
     `;
     $results.appendChild(li);
   }
+
+  // Delegación para botón Editar
+  $results.onclick = async (e) => {
+    const idEdit = e.target?.dataset?.edit;
+    if (idEdit) {
+      const obj = state.objetos.find((x) => x.id === idEdit);
+      if (!obj) return;
+      openEditor(obj, { onSave: () => {/* Al guardar, onSnapshot actualizará la lista */} });
+      return;
+    }
+    const idDel = e.target?.dataset?.del;
+    if (idDel) {
+      const obj = state.objetos.find((x) => x.id === idDel);
+      if (!obj) return;
+      const ok = confirm(`¿Eliminar "${obj.nombre || "(sin nombre)"}"? Esta acción no se puede deshacer.`);
+      if (!ok) return;
+      try {
+        await deleteObjeto(idDel);
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo eliminar el objeto.");
+      }
+    }
+  };
 }
 
 // Se suprime la edición/alta global
 
-// Añadir rápido a la zona actual (solo nombre)
+// Añadir a la zona actual (solo nombre)
 if ($quickForm) {
   $quickForm.addEventListener("submit", async (e) => {
     e.preventDefault();
