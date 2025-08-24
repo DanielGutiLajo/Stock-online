@@ -11,19 +11,18 @@
   <body>
     <button id="btn-back" class="back" hidden>← Volver</button>
     <!-- Imagen con mapa clicable con buscador encima -->
+    <form id="search-form" class="overlay-card" role="search">
+      <input id="q" type="search" placeholder="Buscar (ej. 'camiseta', 'pinzas', 'chinchetas', 'hinchador')" autocomplete="off" />
+      <button type="submit">Buscar</button>
+    </form>
     <section class="hero">
       <figure class="responsive-img">
         <!-- La imagen y el usemap se rellenan desde JS -->
         <img id="vista-img" alt="Vista" />
         <map name="vista-map" id="vista-map"></map>
       </figure>
-      <!-- Capa superpuesta con zona + buscador -->
+      <!-- Capa superpuesta solo con zona -->
       <div class="overlay">
-        <form id="search-form" class="overlay-card" role="search">
-          <input id="q" type="search" placeholder="Buscar (ej. 'camiseta', 'pinzas', 'chinchetas', 'hinchador')" autocomplete="off" />
-          <button type="submit">Buscar</button>
-        </form>
-        
         <div id="zona-nombre" class="overlay-badge"></div>
       </div>
     </section>

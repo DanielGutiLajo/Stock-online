@@ -129,20 +129,21 @@ button:active { transform: translateY(1px); }
 }
 
 ul#results li {
-  padding: 1rem 0.4rem 0.7rem 0.4rem;
+  padding: 0.5rem 0.35rem 0.45rem 0.35rem;
   border-bottom: 1px solid #e5e7eb;
   display: flex;              /* fila: nombre + acciones */
   align-items: center;        /* misma altura */
   justify-content: space-between; /* extremos */
-  gap: 1rem;
+  gap: 0.6rem;
   background: #ffffff;
   border-radius: 0.6rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.45rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 ul#results li > strong {
   font-weight: 700;
-  font-size: 1.05em;
+  font-size: 1em;
+  line-height: 1.2;
   color: #0f172a;
 }
 ul#results li .ubicacion {
@@ -163,6 +164,11 @@ ul#results li .actions {
   gap: 0.4rem;
   color: inherit;     /* no usar color muted */
   font-size: inherit; /* tamaño normal */
+}
+
+/* Botones más compactos dentro de la lista */
+ul#results li .actions button {
+  padding: 0.4rem 0.6rem;
 }
 
 /* Asegurar que el nombre también queda centrado verticalmente */
@@ -267,17 +273,41 @@ ul#results li > strong {
   pointer-events: auto; /* interactive */
 }
 
+/* Centrar el buscador cuando está encima de la imagen (fuera del overlay) */
+#search-form {
+  margin: 0.75rem auto 0.5rem auto;
+}
+
 .overlay-card input[type="search"] {
   flex: 1 1 auto;
   margin: 0;
   max-width: none;
 }
 
-/* .overlay-hint eliminado */
-
 @media (max-width: 520px) {
   .overlay-card { flex-direction: column; }
   .overlay-card button { width: 100%; }
+
+  /* Más compacto en móvil: elementos de la lista */
+  ul#results li {
+  padding: 0.45rem 0.3rem 0.4rem 0.3rem;
+  margin-bottom: 0.35rem;
+  gap: 0.4rem;
+  }
+  ul#results li > strong {
+  font-size: 0.92em;
+  line-height: 1.25;
+  }
+  ul#results li .ubicacion {
+  font-size: 0.85em;
+  }
+  ul#results li .actions {
+  gap: 0.25rem;
+  }
+  ul#results li .actions button {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9em;
+  }
 }
 
 /* Botón Eliminar en rojo */
