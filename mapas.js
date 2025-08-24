@@ -6,7 +6,7 @@ const VISTAS = {
     img: "Img/Casa.webp",
     rects: [
       // Rectángulo: [x1,y1,x2,y2], destino, texto accesible
-      { rect: [7, 437, 88, 336], goto: "0", alt: "Garaje" },
+      { rect: [7, 437, 88, 336], goto: "0", alt: "Trastero" },
       { rect: [40, 311, 323, 71], goto: "Habitacion", alt: "Habitacion" },
       { rect: [128, 380, 566, 334], goto: "Pasillo", alt: "Pasillo" },
       { rect: [370, 311, 566, 71], goto: "Baño", alt: "Baño" },
@@ -174,12 +174,11 @@ const $zonaNombre = document.getElementById("zona-nombre");
 const IS_INDEX = !!(document.getElementById("vista-img") && document.getElementById("vista-map"));
 // Elementos del buscador (sólo visibles en #Casa)
 const $searchForm = document.getElementById("search-form");
-const $synonymsHint = document.getElementById("synonyms-hint");
 const $resultsList = document.getElementById("results");
 
 // Mapa de id numérico → nombre/código legible
 export const nombreRutas = {
-  0: "Garaje",
+  0: "Trastero",
   1: "Habitacion_Resto",
   2: "Habitacion_Cama_11",
   3: "Habitacion_Cama_12",
@@ -305,10 +304,7 @@ function goTo(id, pushHistory = true) {
     $searchForm.hidden = !isCasa;
     $searchForm.style.display = isCasa ? "" : "none";
   }
-  if ($synonymsHint) {
-    $synonymsHint.hidden = !isCasa;
-    $synonymsHint.style.display = isCasa ? "" : "none";
-  }
+  
   if (!isCasa && $resultsList) {
     // Limpia resultados al salir de Casa para evitar confusión
     $resultsList.innerHTML = "";
@@ -391,7 +387,6 @@ function renderVista(vista) {
 // Delegación de click para cualquier <area> actual
 function delegaArea(e) {
   const area = e.target.closest("area");
-  if (!area) return;
   e.preventDefault();
   const goto = area.dataset.goto;
   // Si el goto es un número (celdas Habitacion_Cama), redirige con id + nombre legible
@@ -429,7 +424,6 @@ if ($btnBack) $btnBack.addEventListener("click", back);
 if (IS_INDEX) {
   window.addEventListener("popstate", () => {
     const id = (location.hash || "#Casa").slice(1);
-    // Al usar popstate, no empujes a la pila interna
     goTo(id, /*pushHistory*/ false);
   });
   // También reaccionar a cambios de hash (p.ej., si otra parte del código cambia location.hash)

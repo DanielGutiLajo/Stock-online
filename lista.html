@@ -16,8 +16,8 @@
     <main>
       <section>
         <h2>Añadir a esta zona</h2>
-        <form id="quick-form">
-          <label>Nombre <input id="quick-nombre" required /></label>
+        <form id="add-form">
+          <label>Nombre <input id="add-nombre" required /></label>
           <button type="submit">Añadir</button>
         </form>
       </section>
@@ -30,6 +30,13 @@
       </section>
     </main>
 
-    <script type="module" src="./lista.js"></script>
+  <script type="module" src="./lista.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+  </script>
   </body>
 </html>

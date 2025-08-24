@@ -13,7 +13,6 @@
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; }
 
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -117,24 +116,25 @@ button:active { transform: translateY(1px); }
 .btn-secondary { background: transparent; border-color: #ffffff33; color: var(--fg); }
 .btn-secondary:hover { background: #ffffff08; }
 
+/* Botón "Añadir" del formulario de alta en lista en verde */
+#add-form button[type="submit"] {
+  background: #16a34a; /* green-600 */
+}
+#add-form button[type="submit"]:hover { background: #15803d; }
+
 .hint {
   color: var(--muted);
   margin: 0.4rem 0 0.6rem 0;
   font-size: 0.95em;
 }
 
-ul#results {
-  list-style: none;
-  padding: 0;
-  margin: 0.6rem 0 0.4rem 0;
-}
-
 ul#results li {
   padding: 1rem 0.4rem 0.7rem 0.4rem;
   border-bottom: 1px solid #e5e7eb;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem 1rem;
+  display: flex;              /* fila: nombre + acciones */
+  align-items: center;        /* misma altura */
+  justify-content: space-between; /* extremos */
+  gap: 1rem;
   background: #ffffff;
   border-radius: 0.6rem;
   margin-bottom: 0.6rem;
@@ -145,16 +145,47 @@ ul#results li > strong {
   font-size: 1.05em;
   color: #0f172a;
 }
+ul#results li .ubicacion {
+  font-weight: 400;
+  color: #64748b;
+  font-size: 0.98em;
+  margin-left: 0.3em;
+}
 ul#results li > div {
-  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 0.95em;
+}
+
+/* Acciones en línea a la derecha */
+ul#results li .actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: inherit;     /* no usar color muted */
+  font-size: inherit; /* tamaño normal */
+}
+
+/* Asegurar que el nombre también queda centrado verticalmente */
+ul#results li > strong {
+  align-self: center;
+  flex: 1 1 auto;
+  min-width: 0;               /* permite truncar */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .row {
   padding: 0.65rem 0;
   border-bottom: 1px dashed #e5e7eb;
   font-size: 1.02em;
+}
+
+/* Separación visual entre "Añadir" y la "Lista" en lista.html */
+#zona-label {
+  margin-top: 1.2rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid #e5e7eb;
 }
 
 /* Mapa: etiqueta de zona */
@@ -242,15 +273,31 @@ ul#results li > div {
   max-width: none;
 }
 
-.overlay-hint {
-  align-self: center;
-  background: rgba(255,255,255,0.75);
-  padding: 0.2rem 0.6rem;
-  border-radius: 0.5rem;
-  pointer-events: auto; /* interactive */
-}
+/* .overlay-hint eliminado */
 
 @media (max-width: 520px) {
   .overlay-card { flex-direction: column; }
   .overlay-card button { width: 100%; }
 }
+
+/* Botón Eliminar en rojo */
+button[data-del] {
+  background: #dc2626; /* red-600 */
+  border-color: transparent;
+  color: #fff;
+}
+button[data-del]:hover { background: #b91c1c; }
+button[data-del]:active { transform: translateY(1px); }
+
+/* Botón Editar: sin relleno y con borde azul */
+button[data-edit] {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+button[data-edit]:hover {
+  background: #eff6ff; /* azul muy claro */
+  border-color: var(--primary-600);
+  color: var(--primary-600);
+}
+button[data-edit]:active { transform: translateY(1px); }

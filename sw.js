@@ -1,14 +1,36 @@
+/**
+ * Service Worker de la PWA del inventario
+ *
+ * Qué hace:
+ * - Precarga (precache) los recursos listados en ASSETS durante la instalación para uso offline.
+ * - En la activación elimina cachés antiguas (controladas por la constante CACHE) y toma control inmediato.
+ * - Intercepta peticiones (fetch) y aplica estrategias de caché:
+ *   · document/script/style → network-first (trae de red y actualiza caché; si falla, usa caché).
+ *   · image → cache-first (sirve de caché; si no está, va a red y guarda).
+ *   · resto → network-first con fallback a caché.
+ * - No intercepta tráfico de Firebase/Google (firebaseio.com / googleapis.com) para no interferir con la
+ *   capa offline de Firestore.
+ *
+ * Notas:
+ * - Incrementa la versión de CACHE para forzar actualización de los assets cacheados tras cambios.
+ * - La entrada "./" asegura que la URL raíz (/) se precargue y funcione offline.
+ */
 // sw.js
-const CACHE = "pwa-inventario-v2";
+const CACHE = "pwa-inventario-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./mapas.js",
+  "./lista.html",
+  "./lista.js",
+  "./editor.js",
+  "./text-utils.js",
   "./firebase-config.js",
   "./manifest.webmanifest",
   "./Img/icon.webp",
-  "./data/synonyms-es.min.json",
+  "./data/synonyms-es.min.norm.reduc.json",
   "./Img/Casa.webp",
   "./Img/Habitacion/Habitacion.webp",
   "./Img/Habitacion/Habitacion_Armario.webp",

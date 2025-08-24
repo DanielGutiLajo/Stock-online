@@ -15,13 +15,3 @@ export function normalizeText(s) {
     .replace(/[^a-z0-9\s-ñ]/g, "");
 }
 
-// Normaliza listas (ej. aliases): aplica normalizeText, elimina vacíos y duplicados preservando orden
-export function normalizeList(arr) {
-  const out = [];
-  const seen = new Set();
-  for (const x of arr || []) {
-    const n = normalizeText(x);
-    if (n && !seen.has(n)) { seen.add(n); out.push(n); }
-  }
-  return out;
-}

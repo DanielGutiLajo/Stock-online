@@ -17,14 +17,11 @@ import {
   setDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./claves.js";
-import { normalizeText, normalizeList } from "./text-utils.js";
+import { normalizeText } from "./text-utils.js";
 
-// 1) App
 const app = initializeApp(firebaseConfig);
 
-// 2) App Check desactivado: si quieres activarlo, importa firebase-app-check y configura tu SITE KEY
-
-// 3) Auth + login anónimo (exponemos una promesa para esperar el login)
+// Auth + login anónimo (exponemos una promesa para esperar el login)
 export const auth = getAuth(app);
 export const authReady = (async () => {
   // Si ya hay sesión, no fallará; si no, crea una anónima
@@ -51,7 +48,7 @@ export const authReady = (async () => {
   });
 })();
 
-// 4) Firestore + persistencia offline
+// Firestore + persistencia offline
 export const db = getFirestore(app);
 
 enableIndexedDbPersistence(db).catch((err) => {
@@ -65,13 +62,11 @@ enableIndexedDbPersistence(db).catch((err) => {
 const withNormalizedFields = (data) => ({
   ...data,
   nombreNorm: normalizeText(data.nombre),
-  aliasesNorm: normalizeList(data.aliases),
-  ubicacionNorm: normalizeText(data.ubicacion),
   areaId: (data.areaId || "").trim(),
 });
 
-// Colecciones/consultas para 'objetos'
-export const colObjetos = () => collection(db, "objetos");
+// Colecciones/consultas para 'objetos' (helper interno)
+const colObjetos = () => collection(db, "objetos");
 export const objetosQuery = () => query(colObjetos(), orderBy("updatedAt", "desc"));
 export const objetosPorAreaId = (areaId) => query(colObjetos(), where("areaId", "==", areaId), orderBy("updatedAt", "desc"));
 
@@ -84,5 +79,5 @@ export const updateObjeto = (id, data) =>
 export const deleteObjeto = (id) =>
   deleteDoc(doc(db, "objetos", id));
 
-// Exponemos utilidades comunes
-export { onSnapshot, serverTimestamp, doc, collection, query, orderBy, where };
+// Exponemos sólo onSnapshot (usado fuera) y el resto de API ya tipada arriba
+export { onSnapshot };
